@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# WDIO / Test artifacts
+allure-results/
+allure-report/
+test/screenshots/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Coverage
+coverage/
+.nyc_output/
+
+# TypeScript (если используешь)
+*.tsbuildinfo

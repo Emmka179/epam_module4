@@ -1,0 +1,32 @@
+{
+  "name": "wdio-mocha-chai-framework",
+  "version": "1.0.0",
+  "description": "WDIO + Mocha + Chai test automation framework for Module 4",
+  "main": "index.js",
+  "scripts": {
+    "test": "wdio run wdio.conf.js",
+    "test:headed": "wdio run wdio.conf.js --headed",
+    "test:spec": "wdio run wdio.conf.js --spec",
+    "test:auth": "wdio run wdio.conf.js --spec test/specs/auth.test.js",
+    "test:catalog": "wdio run wdio.conf.js --spec test/specs/catalog.test.js"
+  },
+  "keywords": [
+    "webdriverio",
+    "mocha",
+    "chai",
+    "automation",
+    "testing"
+  ],
+  "author": "QA Intern",
+  "license": "MIT",
+  "devDependencies": {
+    "@wdio/allure-reporter": "^10.1.0",
+    "@wdio/cli": "^8.38.0",
+    "@wdio/local-runner": "^8.38.0",
+    "@wdio/mocha-framework": "^8.38.0",
+    "@wdio/spec-reporter": "^8.38.0",
+    "chai": "^4.4.1",
+    "chromedriver": "^157.0.2",
+    "wdio-chromedriver-service": "^8.1.1"
+  }
+}
