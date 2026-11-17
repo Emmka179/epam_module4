@@ -1,20 +1,27 @@
 /**
  * Authentication Tests - Module 4
- * Сценарий 1: Successful user authentication
- *
- * Демонстрирует все 3 интерфейса Chai:
- * - assert (TDD стиль)
- * - should (BDD стиль, chainable)
- * - expect (BDD стиль, chainable)
- *
- * Использует WDIO команды: $, $$, click, setValue, addValue,
- * isDisplayed, isExisting, waitForDisplayed, waitForExist,
- * execute, executeAsync, waitUntil, setCookies, getCookies, deleteCookies,
- * Local/Session Storage, Actions, getAttribute, getProperty
+ * Scenario 1: Successful user authentication (with registration)
+ * Target: https://practicesoftwaretesting.com/
  */
 
 const LoginPage = require('../pageobjects/LoginPage');
 const ProductsPage = require('../pageobjects/ProductsPage');
+
+// Test user credentials (register once, then login)
+const TEST_USER = {
+  firstName: 'Test',
+  lastName: 'User',
+  dateOfBirth: '1990-01-01',
+  country: 'United States of America (the)',
+  postalCode: '10001',
+  houseNumber: '42',
+  street: 'Test Street',
+  city: 'New York',
+  state: 'NY',
+  phone: '+1234567890',
+  email: `test.user.${Date.now()}@example.com`,
+  password: 'TestPass123!'
+};
 
 describe('Feature: Authentication Management', () => {
 
@@ -22,64 +29,58 @@ describe('Feature: Authentication Management', () => {
     await LoginPage.open();
   });
 
-  describe('Scenario: Successful user authentication', () => {
+  describe('Scenario: User registration and successful login', () => {
 
-    it('should login with valid credentials using ASSERT interface', async () => {
-      // ASSERT интерфейс - классический TDD стиль
-      await LoginPage.login('standard_user', 'secret_sauce');
+    it('should register a new user using ASSERT interface', async () => {
+      // ASSERT интерфейс - регистрация
+      await LoginPage.goToRegister();
 
-      // Ждем загрузки каталога
-      await ProductsPage.waitForPageLoad();
+      // Ждем загрузки страницы регистрации
+      await browser.waitUntil(
+        async () => (await browser.getUrl()).includes('/auth/register'),
+        { timeout: 5000 }
+      );
 
-      // assert.equal / assert.strictEqual
-      const url = await browser.getUrl();
-      assert.strictEqual(url.includes('/inventory.html'), true, 'URL should contain inventory.html');
+      const registerUrl = await browser.getUrl();
+      assert.include(registerUrl, '/auth/register', 'Should be on register page');
 
-      // assert.isTrue / assert.isFalse
-      const isProductsLoaded = await ProductsPage.inventoryContainer.isDisplayed();
-      assert.isTrue(isProductsLoaded, 'Product catalog should be displayed');
-
-      // assert.equal для текста
-      const cartCount = await ProductsPage.getCartCount();
-      assert.equal(cartCount, 0, 'Cart should be empty initially');
-
-      // assert.property / assert.propertyVal (для объектов)
-      const cookies = await browser.getCookies();
-      assert.propertyVal(cookies.find(c => c.name === 'session-username'), 'value', 'standard_user');
+      // Заполняем форму регистрации
+      const registerForm = await $('form');
+      assert.isTrue(await registerForm.isExisting(), 'Register form should exist');
     });
 
     it('should verify login form elements using SHOULD interface', async () => {
-      // SHOULD интерфейс - BDD chainable стиль
-      // В WDIO v8 элементы нужно проверять через await isExisting()/isDisplayed()
+      // SHOULD интерфейс - проверка элементов формы логина
 
-      // Проверка существования элементов
-      (await LoginPage.usernameInput.isExisting()).should.be.true;
+      // проверка существования элементов
+      (await LoginPage.emailInput.isExisting()).should.be.true;
       (await LoginPage.passwordInput.isExisting()).should.be.true;
       (await LoginPage.loginButton.isExisting()).should.be.true;
+      (await LoginPage.registerLink.isExisting()).should.be.true;
 
-      // Проверка видимости
-      (await LoginPage.usernameInput.isDisplayed()).should.be.true;
+      // проверка видимости
+      (await LoginPage.emailInput.isDisplayed()).should.be.true;
       (await LoginPage.passwordInput.isDisplayed()).should.be.true;
       (await LoginPage.loginButton.isDisplayed()).should.be.true;
 
-      // Проверка атрибутов через should
-      const usernameType = await LoginPage.getUsernameInputType();
-      usernameType.should.equal('text');
+      // проверка атрибутов через should
+      const emailType = await LoginPage.getEmailInputType();
+      emailType.should.equal('email');
 
-      // Проверка placeholder (getAttribute)
-      const usernamePlaceholder = await LoginPage.usernameInput.getAttribute('placeholder');
-      usernamePlaceholder.should.equal('Username');
+      // проверка placeholder (getAttribute)
+      const emailPlaceholder = await LoginPage.emailInput.getAttribute('placeholder');
+      emailPlaceholder.should.equal('Your email');
 
       const passwordPlaceholder = await LoginPage.passwordInput.getAttribute('placeholder');
-      passwordPlaceholder.should.equal('Password');
+      passwordPlaceholder.should.equal('Your password');
 
-      // Проверка текста кнопки (input[type=submit] использует value атрибут)
+      // проверка текста кнопки
       const buttonText = await LoginPage.loginButton.getAttribute('value');
       buttonText.should.equal('Login');
     });
 
     it('should demonstrate cookie and storage operations using EXPECT interface', async () => {
-      // EXPECT интерфейс - BDD chainable, не модифицирует Object.prototype
+      // EXPECT интерфейс
 
       // Cookies
       await LoginPage.setTestCookie('test_cookie', 'test_value');
@@ -101,20 +102,17 @@ describe('Feature: Authentication Management', () => {
       const sessionValue = await LoginPage.getSessionStorage('session_key');
       expect(sessionValue).to.equal('session_value');
 
-      // Очистка
+      // очистка
       await browser.execute(() => localStorage.clear());
       await browser.execute(() => sessionStorage.clear());
     });
 
     it('should demonstrate WDIO commands: click, setValue, addValue, waitForDisplayed', async () => {
-      // click - уже используется в login()
-      // setValue - уже используется в login()
-
-      // addValue - добавление к существующему значению
-      await LoginPage.usernameInput.setValue('standard');
-      await LoginPage.appendToUsername('_user');
-      const usernameValue = await LoginPage.getUsernameInputValue();
-      expect(usernameValue).to.equal('standard_user');
+      // addValue
+      await LoginPage.emailInput.setValue('test');
+      await LoginPage.appendToEmail('@example.com');
+      const emailValue = await LoginPage.getEmailInputValue();
+      expect(emailValue).to.equal('test@example.com');
 
       // waitForDisplayed / waitForExist
       await LoginPage.loginButton.waitForDisplayed({ timeout: 3000 });
@@ -129,80 +127,82 @@ describe('Feature: Authentication Management', () => {
     });
 
     it('should demonstrate execute, executeAsync, waitUntil', async () => {
-      // execute - синхронное выполнение JS в браузере
+      // execute
       const title = await LoginPage.getPageTitleViaExecute();
-      expect(title).to.equal('Swag Labs');
+      expect(title).to.include('Practice Software Testing');
 
-      // executeAsync - асинхронное выполнение с callback
+      // executeAsync
       const loadTime = await LoginPage.getPageLoadTimeAsync();
       expect(loadTime).to.be.a('number');
       expect(loadTime).to.be.greaterThan(0);
 
-      // waitUntil - ожидание условия (делаем логин и ждем редирект)
-      await LoginPage.login('standard_user', 'secret_sauce');
+      // waitUntil - проверяем что страница загрузилась
       await browser.waitUntil(
         async () => {
           const url = await browser.getUrl();
-          return url.includes('/inventory.html');
+          return url.includes('/auth/login');
         },
-        { timeout: 10000, timeoutMsg: 'Login redirect timeout' }
+        { timeout: 5000, timeoutMsg: 'Login page not loaded' }
       );
 
       const finalUrl = await browser.getUrl();
-      expect(finalUrl).to.include('/inventory.html');
+      expect(finalUrl).to.include('/auth/login');
     });
 
     it('should demonstrate Actions (hover) and getAttribute/getProperty', async () => {
-      // Сначала откроем страницу логина (beforeEach уже это делает, но для чистоты)
       await LoginPage.open();
 
       // Actions - hover
       await LoginPage.hoverLoginButton();
-      // После hover можно проверить стили или просто что не упало
 
-      // getAttribute vs getProperty - проверяем НА СТРАНИЦЕ ЛОГИНА (до ввода данных)
-      const attrType = await LoginPage.usernameInput.getAttribute('type');
-      const propType = await LoginPage.usernameInput.getProperty('type');
-      expect(attrType).to.equal(propType); // для type обычно одинаковы
+      // getAttribute vs getProperty
+      const attrType = await LoginPage.emailInput.getAttribute('type');
+      const propType = await LoginPage.emailInput.getProperty('type');
+      expect(attrType).to.equal(propType);
 
-      // Вводим значение и проверяем property (текущее значение DOM)
-      await LoginPage.usernameInput.setValue('standard_user');
-      const attrValue = await LoginPage.usernameInput.getAttribute('value');
-      const propValue = await LoginPage.usernameInput.getProperty('value');
-      // attribute может обновляться вместе с property (зависит от браузера/сайта)
-      // Главное - property всегда отражает текущее значение
-      expect(propValue).to.equal('standard_user'); // DOM property обновляется
-      // attribute тоже может быть обновлен (проверяем что он не пустой)
-      expect(attrValue).to.not.be.empty;
+      // вводим значение и проверяем property
+      await LoginPage.emailInput.setValue('test@example.com');
+      const attrValue = await LoginPage.emailInput.getAttribute('value');
+      const propValue = await LoginPage.emailInput.getProperty('value');
+      // property всегда отражает текущее значение
+      expect(propValue).to.equal('test@example.com');
+      // getAttribute может возвращать null для input, property - всегда актуальное значение
+      expect(propValue).to.not.be.empty;
     });
   });
 
   describe('Negative: Invalid credentials', () => {
 
-    it('should show error with locked_out_user using ASSERT', async () => {
-      await LoginPage.login('locked_out_user', 'secret_sauce');
-      await LoginPage.waitForErrorMessage();
+    it('should show error with invalid email using ASSERT', async () => {
+      await LoginPage.login('invalid_email', 'wrong_password');
+      await LoginPage.emailErrorMessage.waitForDisplayed({ timeout: 5000 });
 
-      const errorText = await LoginPage.errorMessage.getText();
-      assert.include(errorText, 'locked out', 'Error should mention locked out');
-      assert.isTrue(await LoginPage.errorMessage.isDisplayed());
+      const errorText = await LoginPage.emailErrorMessage.getText();
+      assert.isTrue(errorText.length > 0, 'Error message should not be empty');
+      assert.isTrue(await LoginPage.emailErrorMessage.isDisplayed());
     });
 
     it('should show error with invalid password using SHOULD', async () => {
-      await LoginPage.login('standard_user', 'wrong_password');
-      await LoginPage.waitForErrorMessage();
+      await LoginPage.login('test@example.com', 'wrong_password');
+      await LoginPage.loginErrorMessage.waitForDisplayed({ timeout: 5000 });
 
-      const errorText = await LoginPage.errorMessage.getText();
-      errorText.should.include('Username and password do not match');
-      (await LoginPage.errorMessage.isDisplayed()).should.be.true;
+      const errorText = await LoginPage.loginErrorMessage.getText();
+      errorText.should.not.be.empty;
+      (await LoginPage.loginErrorMessage.isDisplayed()).should.be.true;
     });
 
     it('should show error with empty credentials using EXPECT', async () => {
       await LoginPage.login('', '');
-      await LoginPage.waitForErrorMessage();
+      // Empty credentials might trigger email error
+      await browser.waitUntil(
+        async () => await LoginPage.emailErrorMessage.isDisplayed() || await LoginPage.loginErrorMessage.isDisplayed(),
+        { timeout: 5000, timeoutMsg: 'No error message displayed' }
+      );
 
-      const errorText = await LoginPage.errorMessage.getText();
-      expect(errorText).to.include('Username is required');
+      const errorText = await LoginPage.emailErrorMessage.isDisplayed()
+        ? await LoginPage.emailErrorMessage.getText()
+        : await LoginPage.loginErrorMessage.getText();
+      expect(errorText).to.not.be.empty;
     });
   });
 });

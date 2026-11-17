@@ -1,25 +1,19 @@
 /**
- * WDIO Configuration for Module 4
+ * WDIO Config for Module 4
  * Framework: WDIO + Mocha + Chai
  */
 const path = require('path');
 
 exports.config = {
-  //
-  // ==================== Runner Configuration ====================
-  //
+  // runner config
   runner: 'local',
 
-  //
-  // ==================== Test Files ====================
-  //
+  // test files
   specs: [
     './test/specs/**/*.test.js'
   ],
 
-  //
-  // ==================== Capabilities ====================
-  //
+  // capabilities
   maxInstances: 1,
   capabilities: [{
     browserName: 'chrome',
@@ -28,30 +22,46 @@ exports.config = {
         '--no-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu',
-        '--window-size=1920,1080'
-        // '--headless' // раскомментируй для headless режима
-      ]
+        '--window-size=1920,1080',
+        // Disabled Google Push-ups (Password Manager, Save Password)
+        '--disable-password-manager-reauthentication',
+        '--disable-save-password-bubble',
+        '--disable-autofill-keyboard-accessory-view',
+        '--disable-features=AutofillServerCommunication,PasswordManager,PasswordGeneration,PasswordLeakDetection',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-popup-blocking',
+        '--disable-translate',
+        '--disable-background-networking',
+        '--disable-background-timer-throttling',
+        '--disable-renderer-backgrounding',
+        '--disable-ipc-flooding-protection',
+      ],
+      prefs: {
+        'credentials_enable_service': false,
+        'profile.password_manager_enabled': false,
+        'profile.password_manager_leak_detection': false,
+        'profile.default_content_setting_values.notifications': 2,
+        'profile.default_content_setting_values.popups': 2,
+        'autofill.profile_enabled': false,
+        'autofill.credit_card_enabled': false,
+        'autofill.enabled': false
+      }
     }
   }],
 
-  //
-  // ==================== Test Configurations ====================
-  //
+  // Test configs
   logLevel: 'info',
   bail: 0,
-  baseUrl: 'https://www.saucedemo.com', // демо-сайт для практики (login + catalog)
+  baseUrl: 'https://practicesoftwaretesting.com', 
   waitforTimeout: 10000,
   connectionRetryTimeout: 120000,
   connectionRetryCount: 3,
 
-  //
-  // ==================== Framework ====================
-  //
+  // framework
   framework: 'mocha',
 
-  //
-  // ==================== Reporters ====================
-  //
+  // reporters
   reporters: [
     'spec',
     ['allure', {
@@ -61,43 +71,37 @@ exports.config = {
     }]
   ],
 
-  //
-  // ==================== Mocha Options ====================
-  //
+  // mocha options
   mochaOpts: {
     ui: 'bdd',
     timeout: 60000,
     require: [
-      './test/utils/chai-setup.js' // подключаем Chai глобально
+      './test/utils/chai-setup.js' // Chai глобально
     ]
   },
 
-  //
-  // ==================== Services ====================
-  //
+  // services
   services: ['chromedriver'],
 
-  //
-  // ==================== Hooks ====================
-  //
+  // hookd
   beforeSession: function (config, capabilities, specs) {
-    // Глобальный require chai для всех тестов
+    // глобальные требования chai для всех тестов
     require('./test/utils/chai-setup.js');
   },
 
   before: function (capabilities, specs) {
-    // Глобальные переменные для Chai интерфейсов
+    // глобальные переменные для chai интерфейсов
     global.assert = require('chai').assert;
     global.should = require('chai').should();
     global.expect = require('chai').expect;
   },
 
   beforeTest: function (test, context) {
-    // Можно добавить логику перед каждым тестом
+    // если нужно будет добавить логику перед тестом
   },
 
   afterTest: function (test, context, { error, result, duration, passed, retries }) {
-    // Скриншот при падении
+    // скрин при падении
     if (!passed) {
       browser.saveScreenshot(`./test/screenshots/${test.title.replace(/\s+/g, '-')}-${Date.now()}.png`);
     }

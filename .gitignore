@@ -23,6 +23,3 @@ Thumbs.db
 # Coverage
 coverage/
 .nyc_output/
-
-# TypeScript (если используешь)
-*.tsbuildinfo

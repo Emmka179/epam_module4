@@ -1,52 +1,52 @@
-/**
- * Login Page Object - SauceDemo
- * Демонстрирует использование WDIO команд: $, $$, click, setValue, addValue,
- * isDisplayed, isExisting, waitForDisplayed, waitForExist
- */
+// Login Page Object - PracticeSoftwareTesting
 
 class LoginPage {
   // Селекторы
-  get usernameInput() { return $('#user-name'); }
-  get passwordInput() { return $('#password'); }
-  get loginButton() { return $('#login-button'); }
-  get errorMessage() { return $('[data-test="error"]'); }
-  get loginContainer() { return $('.login_container'); }
-  get credentialList() { return $$('#login_credentials li'); }
+  get emailInput() { return $('[data-test="email"]'); } 
+  get passwordInput() { return $('[data-test="password"]'); } 
+  get loginButton() { return $('[data-test="login-submit"]'); } // input[type="submit"]
+  get emailErrorMessage() { return $('[data-test="email-error"]'); } // Email format error
+  get loginErrorMessage() { return $('[data-test="login-error"]'); } // Invalid credentials error
+  get loginContainer() { return $('form'); } // Form is the container
+  get registerLink() { return $('a[href="/auth/register"]'); }
 
   // URL
-  get url() { return '/'; }
+  get url() { return '/auth/login'; }
 
   // Действия
   async open() {
     await browser.url(this.url);
-    await this.loginContainer.waitForDisplayed({ timeout: 5000 });
+    await this.loginContainer.waitForDisplayed({ timeout: 10000 });
   }
 
-  async login(username, password) {
-    await this.usernameInput.waitForDisplayed({ timeout: 5000 });
-    await this.usernameInput.setValue(username);
+  async login(email, password) {
+    await this.emailInput.waitForDisplayed({ timeout: 5000 });
+    await this.emailInput.setValue(email);
     await this.passwordInput.setValue(password);
     await this.loginButton.click();
   }
 
-  // Демонстрация addValue (добавление к существующему значению)
-  async appendToUsername(text) {
-    await this.usernameInput.addValue(text);
+  // Демонстрация addValue
+  async appendToEmail(text) {
+    await this.emailInput.addValue(text);
   }
 
   // Демонстрация getAttribute / getProperty
-  async getUsernameInputType() {
-    return await this.usernameInput.getAttribute('type');
+  async getEmailInputType() {
+    return await this.emailInput.getAttribute('type');
   }
 
-  async getUsernameInputValue() {
-    return await this.usernameInput.getProperty('value');
+  async getEmailInputValue() {
+    return await this.emailInput.getProperty('value');
   }
 
   // Демонстрация waitForExist / waitForDisplayed
   async waitForErrorMessage() {
-    await this.errorMessage.waitForExist({ timeout: 5000 });
-    await this.errorMessage.waitForDisplayed({ timeout: 5000 });
+    // Ждем появления любого из сообщений об ошибке
+    await browser.waitUntil(
+      async () => await this.emailErrorMessage.isDisplayed() || await this.loginErrorMessage.isDisplayed(),
+      { timeout: 5000, timeoutMsg: 'No error message displayed' }
+    );
   }
 
   // Проверки
@@ -55,7 +55,7 @@ class LoginPage {
   }
 
   async isErrorMessageExisting() {
-    return await this.errorMessage.isExisting();
+    return await this.emailErrorMessage.isExisting() || await this.loginErrorMessage.isExisting();
   }
 
   // Демонстрация execute / executeAsync
@@ -94,7 +94,7 @@ class LoginPage {
     return await browser.execute((k) => sessionStorage.getItem(k), key);
   }
 
-  // Демонстрация Actions (drag, hover, etc.)
+  // Демонстрация Actions
   async hoverLoginButton() {
     await this.loginButton.moveTo();
   }
@@ -105,6 +105,15 @@ class LoginPage {
       const timing = window.performance.timing;
       done(timing.loadEventEnd - timing.navigationStart);
     });
+  }
+
+  // Переход на регистрацию
+  async goToRegister() {
+    await this.registerLink.click();
+    await browser.waitUntil(
+      async () => (await browser.getUrl()).includes('/auth/register'),
+      { timeout: 5000 }
+    );
   }
 }
 

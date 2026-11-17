@@ -1,43 +1,47 @@
-/**
- * Products Page Object (Catalog) - SauceDemo
- * Демонстрирует: $$, click, isDisplayed, isExisting, waitForDisplayed,
- * getAttribute, getProperty, waitUntil
- */
+// Products Page Object (Catalog) - PracticeSoftwareTesting
 
 class ProductsPage {
   // Селекторы
-  get inventoryContainer() { return $('#inventory_container'); }
-  get productList() { return $$('.inventory_item'); }
-  get productNames() { return $$('.inventory_item_name'); }
-  get productPrices() { return $$('.inventory_item_price'); }
-  // На каталоге кнопки имеют data-test="add-to-cart-{product-slug}", используем ^=
-  get addToCartButtons() { return $$('[data-test^="add-to-cart"]'); }
-  get cartBadge() { return $('.shopping_cart_badge'); }
-  get cartLink() { return $('.shopping_cart_link'); }
-  get sortSelect() { return $('.product_sort_container'); }
-  get menuButton() { return $('#react-burger-menu-btn'); }
-  get logoutLink() { return $('#logout_sidebar_link'); }
+  // Карточки товаров - карточки с data-test="product-{id}"
+  get productCards() { return $$('[data-test^="product-"]'); }
+  // Названия внутри карточек - h5[data-test="product-name"] внутри карточки
+  get productNames() { return $$('[data-test^="product-"] h5[data-test="product-name"]'); }
+  // Цены внутри карточек - span[data-test="product-price"]
+  get productPrices() { return $$('[data-test^="product-"] span[data-test="product-price"]'); }
+
+  // Корзина в хедере
+  get cartBadge() { return $('[data-test="cart-count"]'); }
+  get cartLink() { return $('[data-test="cart-link"]'); }
+
+  // Фильтры и сортировка (в сайдбаре)
+  get sortSelect() { return $('select[data-test="sort"]'); }
+  get searchInput() { return $('input[data-test="search-query"]'); }
+  get searchButton() { return $('button[data-test="search-submit"]'); }
+
+  // Категории, бренды, эко-фильтры (чекбоксы в сайдбаре)
+  get categoryCheckboxes() { return $$('[data-test^="category-"] input[type="checkbox"]'); }
+  get brandCheckboxes() { return $$('[data-test^="brand-"] input[type="checkbox"]'); }
+  get ecoCheckboxes() { return $$('[data-test^="eco-"] input[type="checkbox"]'); }
 
   // Действия
   async waitForPageLoad() {
-    await this.inventoryContainer.waitForDisplayed({ timeout: 10000 });
-    // waitUntil пример - ждем пока загрузятся продукты
+    // Ждем появления первой карточки товара
     await browser.waitUntil(
-      async () => (await this.productList).length > 0,
-      { timeout: 5000, timeoutMsg: 'Products not loaded' }
+      async () => (await this.productCards).length > 0,
+      { timeout: 20000, timeoutMsg: 'Products not loaded' }
     );
   }
 
   // Получение списка продуктов
   async getProductCount() {
-    const products = await this.productList;
+    const products = await this.productCards;
     return products.length;
   }
 
   async getProductNames() {
     const names = [];
     for (const el of await this.productNames) {
-      names.push(await el.getText());
+      names.push((await el.getText()).trim());
     }
     return names;
   }
@@ -50,19 +54,44 @@ class ProductsPage {
     return prices;
   }
 
-  // Добавление в корзину по имени продукта (через глобальный селектор - надежнее)
-  async addProductToCartByName(productName) {
-    // SauceDemo: data-test="add-to-cart-{slug}" где slug = название в нижнем регистре с дефисами
-    const slug = productName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-    const btn = await $(`[data-test="add-to-cart-${slug}"]`);
-    await btn.waitForDisplayed({ timeout: 5000 });
-    await btn.waitForClickable({ timeout: 5000 });
-    await btn.click();
-    // Небольшая пауза для стабильности после клика
-    await browser.pause(500);
+  // Клик на продукт для перехода на страницу деталей
+  async clickProductByName(productName) {
+    const products = await this.productCards;
+    for (const product of products) {
+      const nameEl = await product.$('h5[data-test="product-name"]');
+      const name = await nameEl.getText();
+      if (name.trim() === productName) {
+        await nameEl.click();
+        break;
+      }
+    }
+    // Ждем загрузки страницы деталей
+    await browser.waitUntil(
+      async () => (await browser.getUrl()).includes('/product/'),
+      { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
+    );
   }
 
-  // Демонстрация getAttribute / getProperty
+  // Клик на первый продукт (fallback)
+  async clickFirstProduct() {
+    const products = await this.productCards;
+    if (products.length > 0) {
+      const nameEl = await products[0].$('h5[data-test="product-name"]');
+      await nameEl.click();
+      await browser.waitUntil(
+        async () => (await browser.getUrl()).includes('/product/'),
+        { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
+      );
+    }
+  }
+
+  // Сортировка
+  async sortBy(value) {
+    await this.sortSelect.selectByAttribute('value', value);
+    // Ждем обновления списка
+    await browser.pause(1000);
+  }
+
   async getSortSelectValue() {
     return await this.sortSelect.getProperty('value');
   }
@@ -76,9 +105,38 @@ class ProductsPage {
     return values;
   }
 
-  // Сортировка
-  async sortBy(value) {
-    await this.sortSelect.selectByAttribute('value', value);
+  // Поиск
+  async search(query) {
+    await this.searchInput.setValue(query);
+    await this.searchButton.click();
+    await browser.pause(1000);
+  }
+
+  // Фильтры по категориям/брендам
+  async applyCategoryFilter(categoryName) {
+    const checkboxes = await this.categoryCheckboxes;
+    for (const cb of checkboxes) {
+      const label = await cb.$('..'); // parent label
+      const text = await label.getText();
+      if (text.includes(categoryName)) {
+        await cb.click();
+        await browser.pause(1000);
+        break;
+      }
+    }
+  }
+
+  async applyBrandFilter(brandName) {
+    const checkboxes = await this.brandCheckboxes;
+    for (const cb of checkboxes) {
+      const label = await cb.$('..'); // parent label
+      const text = await label.getText();
+      if (text.includes(brandName)) {
+        await cb.click();
+        await browser.pause(1000);
+        break;
+      }
+    }
   }
 
   // Корзина
@@ -91,30 +149,19 @@ class ProductsPage {
 
   async openCart() {
     await this.cartLink.click();
-  }
-
-  // Меню / Logout
-  async openMenu() {
-    await this.menuButton.click();
-    await this.logoutLink.waitForDisplayed({ timeout: 3000 });
-  }
-
-  async logout() {
-    await this.openMenu();
-    await this.logoutLink.click();
     await browser.waitUntil(
-      async () => (await browser.getUrl()).includes('/'),
-      { timeout: 5000, timeoutMsg: 'Logout failed' }
+      async () => (await browser.getUrl()).includes('/cart'),
+      { timeout: 5000 }
     );
   }
 
   // Проверки
   async isProductDisplayed(productName) {
-    const products = await this.productList;
+    const products = await this.productCards;
     for (const product of products) {
-      const nameEl = await product.$('.inventory_item_name');
+      const nameEl = await product.$('h5[data-test="product-name"]');
       const name = await nameEl.getText();
-      if (name === productName) {
+      if (name.trim() === productName) {
         return await nameEl.isDisplayed();
       }
     }
