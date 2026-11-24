@@ -1,9 +1,12 @@
-// Product Detail Page Object - PracticeSoftwareTesting
+const BasePage = require('./BasePage');
 
-class ProductDetailPage {
-  // Селекторы
+class ProductDetailPage extends BasePage {
+  constructor() {
+    super('/');
+  }
+
   get productName() { return $('[data-test="product-name"]'); }
-  get productPrice() { return $('[data-test="unit-price"]'); } // Цена на странице деталей
+  get productPrice() { return $('[data-test="unit-price"]'); }
   get productDescription() { return $('[data-test="product-description"]'); }
   get co2Rating() { return $('[data-test="co2-rating-badge"]'); }
   get specificationsTable() { return $('[data-test="product-specs"]'); }
@@ -15,9 +18,8 @@ class ProductDetailPage {
   get compareBtn() { return $('[data-test="add-to-compare"]'); }
   get backToProductsLink() { return $('a[href="/"]'); }
 
-  // Действия
   async waitForPageLoad() {
-    await this.productName.waitForDisplayed({ timeout: 10000 });
+    await this.waitForElement(this.productName);
   }
 
   async getProductName() {
@@ -32,17 +34,12 @@ class ProductDetailPage {
     return await this.productDescription.getText();
   }
 
-  // Изменение количества
-  async setQuantity(quantity) {
-    await this.quantityInput.setValue(String(quantity));
-  }
-
-  async increaseQuantity() {
+  async clickIncreaseQuantity() {
     await this.increaseQuantityBtn.click();
     await browser.pause(200);
   }
 
-  async decreaseQuantity() {
+  async clickDecreaseQuantity() {
     await this.decreaseQuantityBtn.click();
     await browser.pause(200);
   }
@@ -51,16 +48,14 @@ class ProductDetailPage {
     return await this.quantityInput.getProperty('value');
   }
 
-  // Добавление в корзину
-  async addToCart() {
+  async clickAddToCart() {
     await this.addToCartBtn.waitForDisplayed({ timeout: 5000 });
     await this.addToCartBtn.waitForClickable({ timeout: 5000 });
     await this.addToCartBtn.click();
-    await browser.pause(1000); // Ждем уведомление/обновление корзины
+    await browser.pause(1000);
   }
 
-  // Навигация обратно
-  async goBackToProducts() {
+  async clickBackToProducts() {
     await this.backToProductsLink.click();
     await browser.waitUntil(
       async () => !(await browser.getUrl()).includes('/product/'),
@@ -68,30 +63,20 @@ class ProductDetailPage {
     );
   }
 
-  // Проверки
   async isAddToCartBtnDisplayed() {
-    return await this.addToCartBtn.isDisplayed();
+    return await this.isElementDisplayed(this.addToCartBtn);
   }
 
   async isAddToCartBtnEnabled() {
     return await this.addToCartBtn.isEnabled();
   }
 
-  // Демонстрация getAttribute / getProperty
   async getAddToCartBtnAttribute(attr) {
     return await this.addToCartBtn.getAttribute(attr);
   }
 
   async getAddToCartBtnProperty(prop) {
     return await this.addToCartBtn.getProperty(prop);
-  }
-
-  // Демонстрация executeAsync
-  async getPageLoadTimeAsync() {
-    return await browser.executeAsync((done) => {
-      const timing = window.performance.timing;
-      done(timing.loadEventEnd - timing.navigationStart);
-    });
   }
 }
 
