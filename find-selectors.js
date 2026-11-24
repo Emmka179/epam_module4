@@ -10,7 +10,6 @@ const { remote } = require('webdriverio');
   await browser.url('https://practicesoftwaretesting.com/');
   await browser.pause(3000);
 
-  // Find all elements with data-test attribute
   const elements = await browser.$$('[data-test]');
   console.log('=== Elements with data-test attribute ===');
   for (const el of elements) {

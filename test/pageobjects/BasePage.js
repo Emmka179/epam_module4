@@ -1,5 +1,3 @@
-// Base Page Object - common functionality for all pages
-
 const Header = require('./components/Header');
 const Footer = require('./components/Footer');
 
@@ -30,17 +28,14 @@ class BasePage {
     );
   }
 
-  // Common wait for specific element
   async waitForElement(element, timeout = 5000) {
     await element.waitForDisplayed({ timeout });
   }
 
-  // Get current URL
   async getCurrentUrl() {
     return await browser.getUrl();
   }
 
-  // Check if element is displayed
   async isElementDisplayed(element) {
     try {
       return await element.isDisplayed();
@@ -49,7 +44,6 @@ class BasePage {
     }
   }
 
-  // Check if element exists in DOM
   async isElementExisting(element) {
     try {
       return await element.isExisting();

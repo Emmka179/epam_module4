@@ -1,7 +1,4 @@
-// Header Component - reusable header elements and actions
-
 class Header {
-  // Locators - using actual data-test attributes from practicesoftwaretesting.com
   get logo() {
     return $('[data-test="nav-home"]');
   }
@@ -62,7 +59,6 @@ class Header {
     return $('[data-test="search-reset"]');
   }
 
-  // User menu elements (visible after login)
   get userMenu() {
     return $('[data-test="nav-account"]');
   }
@@ -71,7 +67,6 @@ class Header {
     return $('[data-test="nav-sign-out"]');
   }
 
-  // Actions
   async clickLogo() {
     await this.logo.waitForClickable({ timeout: 5000 });
     await this.logo.click();
@@ -110,7 +105,7 @@ class Header {
     await this.searchInput.waitForDisplayed({ timeout: 5000 });
     await this.searchInput.setValue(query);
     await this.searchButton.click();
-    await browser.pause(1000); // wait for results
+    await browser.pause(1000);
   }
 
   async clearSearch() {
@@ -118,7 +113,6 @@ class Header {
     await this.searchReset.click();
   }
 
-  // Checks
   async isLogoDisplayed() {
     try {
       return await this.logo.isDisplayed();
@@ -167,12 +161,10 @@ class Header {
     return 0;
   }
 
-  // Hover actions
   async hoverUserMenu() {
     await this.userMenu.moveTo();
   }
 
-  // Get attribute/property demonstrations
   async getLogoAttribute(attr) {
     return await this.logo.getAttribute(attr);
   }

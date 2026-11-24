@@ -1,6 +1,4 @@
-
 class Footer {
-  // Locators - using actual data-test attributes from practicesoftwaretesting.com
   get exploreSection() {
     return $('[data-test="footer-explore"]');
   }
@@ -18,12 +16,9 @@ class Footer {
   }
 
   get copyright() {
-    // Copyright text is in the footer but may not have data-test
-    // We'll find it by text content
     return $('footer .container-fluid');
   }
 
-  // Actions
   async clickLearnCourses() {
     await this.learnCoursesLink.waitForClickable({ timeout: 5000 });
     await this.learnCoursesLink.click();
@@ -39,7 +34,6 @@ class Footer {
     await this.learnGithubLink.click();
   }
 
-  // Checks
   async isExploreSectionDisplayed() {
     try {
       return await this.exploreSection.isDisplayed();
@@ -87,7 +81,6 @@ class Footer {
     return '';
   }
 
-  // Get attribute/property demonstrations
   async getLearnCoursesLinkHref() {
     return await this.learnCoursesLink.getAttribute('href');
   }
