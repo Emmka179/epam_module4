@@ -1,0 +1,89 @@
+const BasePage = require('./BasePage');
+
+class ProductLinePage extends BasePage {
+  constructor() {
+    super('/');
+  }
+
+  get productCards() { return $$('[data-test^="product-"]'); }
+  get productNames() { return $$('[data-test^="product-"] h5[data-test="product-name"]'); }
+  get productPrices() { return $$('[data-test^="product-"] span[data-test="product-price"]'); }
+
+  get sortSelect() { return $('select[data-test="sort"]'); }
+
+  async waitForPageLoad() {
+    await browser.waitUntil(
+      async () => (await this.productCards).length > 0,
+      { timeout: 20000, timeoutMsg: 'Products not loaded' }
+    );
+  }
+
+  async open() {
+    await super.open();
+    await this.waitForPageLoad();
+  }
+
+  async getProductCount() {
+    const products = await this.productCards;
+    return products.length;
+  }
+
+  async getProductNames() {
+    const names = [];
+    for (const el of await this.productNames) {
+      names.push((await el.getText()).trim());
+    }
+    return names;
+  }
+
+  async getProductPrices() {
+    const prices = [];
+    for (const el of await this.productPrices) {
+      prices.push(await el.getText());
+    }
+    return prices;
+  }
+
+  async clickProductByName(productName) {
+    const products = await this.productCards;
+    for (const product of products) {
+      const nameEl = await product.$('h5[data-test="product-name"]');
+      const name = await nameEl.getText();
+      if (name.trim() === productName) {
+        await nameEl.click();
+        break;
+      }
+    }
+    await browser.waitUntil(
+      async () => (await browser.getUrl()).includes('/product/'),
+      { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
+    );
+  }
+
+  async clickFirstProduct() {
+    const products = await this.productCards;
+    if (products.length > 0) {
+      const nameEl = await products[0].$('h5[data-test="product-name"]');
+      await nameEl.click();
+      await browser.waitUntil(
+        async () => (await browser.getUrl()).includes('/product/'),
+        { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
+      );
+    }
+  }
+
+  async sortBy(value) {
+    await this.sortSelect.selectByAttribute('value', value);
+    await browser.pause(1000);
+  }
+
+  async getSortSelectValue() {
+    return await this.sortSelect.getProperty('value');
+  }
+
+  async search(query) {
+    await this.header.search(query);
+  }
+}
+
+module.exports = new ProductLinePage();
