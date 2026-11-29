@@ -1,5 +1,3 @@
-const isHeadless = process.env.HEADLESS !== 'false';
-
 exports.config = {
   runner: 'local',
   specs: ['./test/specs/**/*.{test,spec}.js'],
@@ -17,8 +15,7 @@ exports.config = {
         '--disable-features=PasswordManager,PasswordGeneration,PasswordLeakDetection',
         '--no-first-run',
         '--no-default-browser-check',
-        '--disable-popup-blocking',
-        ...(isHeadless ? ['--headless=new'] : [])
+        '--disable-popup-blocking'
       ],
       prefs: {
         'credentials_enable_service': false,

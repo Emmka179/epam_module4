@@ -9,6 +9,8 @@ class ProductLinePage extends BasePage {
   get productNames() { return $$('[data-test^="product-"] h5[data-test="product-name"]'); }
   get productPrices() { return $$('[data-test^="product-"] span[data-test="product-price"]'); }
 
+  get productNameInCard() { return (card) => card.$('h5[data-test="product-name"]'); }
+
   get sortSelect() { return $('select[data-test="sort"]'); }
 
   async waitForPageLoad() {
@@ -47,29 +49,26 @@ class ProductLinePage extends BasePage {
   async clickProductByName(productName) {
     const products = await this.productCards;
     for (const product of products) {
-      const nameEl = await product.$('h5[data-test="product-name"]');
-      const name = await nameEl.getText();
-      if (name.trim() === productName) {
+      const nameEl = await this.productNameInCard(product);
+      if ((await nameEl.getText()).trim() === productName) {
         await nameEl.click();
         break;
       }
     }
     await browser.waitUntil(
       async () => (await browser.getUrl()).includes('/product/'),
-      { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
+      { timeout: 10000 }
     );
   }
 
   async clickFirstProduct() {
-    const products = await this.productCards;
-    if (products.length > 0) {
-      const nameEl = await products[0].$('h5[data-test="product-name"]');
-      await nameEl.click();
-      await browser.waitUntil(
-        async () => (await browser.getUrl()).includes('/product/'),
-        { timeout: 10000, timeoutMsg: 'Product details page not loaded' }
-      );
-    }
+    const nameEl = await this.productNames[0];
+    await nameEl.waitForClickable({ timeout: 5000 });
+    await nameEl.click();
+    await browser.waitUntil(
+      async () => (await browser.getUrl()).includes('/product/'),
+      { timeout: 10000 }
+    );
   }
 
   async sortBy(value) {

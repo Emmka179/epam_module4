@@ -2,7 +2,7 @@ const BasePage = require('./BasePage');
 
 class ProductDetailPage extends BasePage {
   constructor() {
-    super('/');
+    super();
   }
 
   get productName() { return $('[data-test="product-name"]'); }
@@ -30,24 +30,14 @@ class ProductDetailPage extends BasePage {
   }
 
   async clickIncreaseQuantity() {
-    await browser.execute(() => {
-      const btn = document.querySelector('[data-test="increase-quantity"]');
-      if (btn) {
-        btn.removeAttribute('disabled');
-        btn.click();
-      }
-    });
+    await this.increaseQuantityBtn.waitForClickable({ timeout: 5000 });
+    await this.increaseQuantityBtn.click();
     await browser.pause(200);
   }
 
   async clickDecreaseQuantity() {
-    await browser.execute(() => {
-      const btn = document.querySelector('[data-test="decrease-quantity"]');
-      if (btn) {
-        btn.removeAttribute('disabled');
-        btn.click();
-      }
-    });
+    await this.decreaseQuantityBtn.waitForClickable({ timeout: 5000 });
+    await this.decreaseQuantityBtn.click();
     await browser.pause(200);
   }
 
