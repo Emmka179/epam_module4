@@ -11,20 +11,21 @@ describe('Authentication Management', () => {
 
   describe('Invalid credentials', () => {
     it('should show error with invalid email', async () => {
-      await LoginPage.login(testUsers.invalidUser.email, testUsers.invalidUser.password);
-      assert.isNotEmpty(await LoginPage.getErrorMessageText());
+      const error = await LoginPage.loginExpectingError(testUsers.invalidUser.email, testUsers.invalidUser.password);
+      assert.include(error, 'Invalid email');
     });
 
     it('should show error with invalid password', async () => {
-      await LoginPage.login(testUsers.validUser.email, 'wrong_password');
-      await LoginPage.loginErrorMessage.waitForDisplayed({ timeout: 5000 });
-      assert.isNotEmpty(await LoginPage.loginErrorMessage.getText());
+      const error = await LoginPage.loginExpectingError(testUsers.validUser.email, 'wrong_password');
+      assert.isTrue(
+        error.includes('Invalid email or password') || error.includes('Account locked'),
+        `Expected error message, got: ${error}`
+      );
     });
 
     it('should show error with empty credentials', async () => {
-      await LoginPage.login('', '');
-      await LoginPage.emailErrorMessage.waitForDisplayed({ timeout: 5000 });
-      assert.isNotEmpty(await LoginPage.emailErrorMessage.getText());
+      const error = await LoginPage.loginExpectingError('', '');
+      assert.include(error, 'Email is required');
     });
   });
 

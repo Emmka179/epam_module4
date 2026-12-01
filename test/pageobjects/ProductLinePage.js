@@ -9,9 +9,11 @@ class ProductLinePage extends BasePage {
   get productNames() { return $$('[data-test^="product-"] h5[data-test="product-name"]'); }
   get productPrices() { return $$('[data-test^="product-"] span[data-test="product-price"]'); }
 
-  get productNameInCard() { return (card) => card.$('h5[data-test="product-name"]'); }
-
   get sortSelect() { return $('select[data-test="sort"]'); }
+
+  getNameInCard(card) {
+    return card.$('h5[data-test="product-name"]');
+  }
 
   async waitForPageLoad() {
     await browser.waitUntil(
@@ -49,7 +51,7 @@ class ProductLinePage extends BasePage {
   async clickProductByName(productName) {
     const products = await this.productCards;
     for (const product of products) {
-      const nameEl = await this.productNameInCard(product);
+      const nameEl = this.getNameInCard(product);
       if ((await nameEl.getText()).trim() === productName) {
         await nameEl.click();
         break;
@@ -57,7 +59,7 @@ class ProductLinePage extends BasePage {
     }
     await browser.waitUntil(
       async () => (await browser.getUrl()).includes('/product/'),
-      { timeout: 10000 }
+      { timeout: 10000, timeoutMsg: `Product "${productName}" not found` }
     );
   }
 

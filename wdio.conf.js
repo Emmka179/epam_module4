@@ -1,3 +1,5 @@
+const isHeadless = process.env.HEADLESS !== 'false';
+
 exports.config = {
   runner: 'local',
   specs: ['./test/specs/**/*.{test,spec}.js'],
@@ -15,7 +17,8 @@ exports.config = {
         '--disable-features=PasswordManager,PasswordGeneration,PasswordLeakDetection',
         '--no-first-run',
         '--no-default-browser-check',
-        '--disable-popup-blocking'
+        '--disable-popup-blocking',
+        ...(isHeadless ? ['--headless=new'] : [])
       ],
       prefs: {
         'credentials_enable_service': false,
@@ -46,8 +49,7 @@ exports.config = {
   ],
   mochaOpts: {
     ui: 'bdd',
-    timeout: 60000,
-    require: ['./test/utils/chai-setup.js']
+    timeout: 60000
   },
   services: ['chromedriver'],
   before: function () {
@@ -55,9 +57,12 @@ exports.config = {
     global.should = require('chai').should();
     global.expect = require('chai').expect;
   },
-  afterTest: function (test, context, { passed }) {
+  afterTest: async function (test, context, { passed }) {
     if (!passed) {
-      browser.saveScreenshot(`./test/screenshots/${test.title.replace(/\s+/g, '-')}-${Date.now()}.png`);
+      const fs = require('fs');
+      const dir = './test/screenshots';
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      await browser.saveScreenshot(`${dir}/${test.title.replace(/\s+/g, '-')}-${Date.now()}.png`);
     }
   }
 };

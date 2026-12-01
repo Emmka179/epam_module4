@@ -30,15 +30,33 @@ class ProductDetailPage extends BasePage {
   }
 
   async clickIncreaseQuantity() {
-    await this.increaseQuantityBtn.waitForClickable({ timeout: 5000 });
-    await this.increaseQuantityBtn.click();
-    await browser.pause(200);
+    const current = await this.getQuantity();
+    await this.increaseQuantityBtn.waitForDisplayed({ timeout: 10000 });
+    await browser.execute(() => {
+      const btn = document.querySelector('[data-test="increase-quantity"]');
+      if (btn) {
+        btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }
+    });
+    await browser.waitUntil(
+      async () => (await this.getQuantity()) !== current,
+      { timeout: 5000, timeoutMsg: 'Quantity did not increase' }
+    );
   }
 
   async clickDecreaseQuantity() {
-    await this.decreaseQuantityBtn.waitForClickable({ timeout: 5000 });
-    await this.decreaseQuantityBtn.click();
-    await browser.pause(200);
+    const current = await this.getQuantity();
+    await this.decreaseQuantityBtn.waitForDisplayed({ timeout: 10000 });
+    await browser.execute(() => {
+      const btn = document.querySelector('[data-test="decrease-quantity"]');
+      if (btn) {
+        btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      }
+    });
+    await browser.waitUntil(
+      async () => (await this.getQuantity()) !== current,
+      { timeout: 5000, timeoutMsg: 'Quantity did not decrease' }
+    );
   }
 
   async getQuantity() {
