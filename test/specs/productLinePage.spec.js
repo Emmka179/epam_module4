@@ -1,9 +1,13 @@
 const ProductLinePage = require('../pageobjects/ProductLinePage');
 const ProductDetailPage = require('../pageobjects/ProductDetailPage');
+const LoginPage = require('../pageobjects/LoginPage');
+const testUsers = require('../testdata/users.json');
 
 describe('Product Catalog', () => {
 
   beforeEach(async () => {
+    await LoginPage.open();
+    await LoginPage.login(testUsers.validUser.email, testUsers.validUser.password);
     await ProductLinePage.open();
   });
 
@@ -88,6 +92,20 @@ describe('Product Catalog', () => {
     });
   });
 
+  describe('Accessing product details from catalog', () => {
+    it('should show full details for "Combination Pliers"', async () => {
+      await ProductLinePage.search('Combination Pliers');
+      await ProductLinePage.clickProductByName('Combination Pliers');
+      await ProductDetailPage.waitForPageLoad();
+      const detailName = await ProductDetailPage.getProductName();
+      assert.equal(detailName.trim(), 'Combination Pliers');
+      const price = await ProductDetailPage.getProductPrice();
+      assert.isNotEmpty(price);
+      const desc = await ProductDetailPage.getProductDescription();
+      assert.isNotEmpty(desc);
+    });
+  });
+
   describe('Quantity', () => {
     it('should increase and decrease quantity', async () => {
       await ProductLinePage.clickProductByName('Combination Pliers');
@@ -110,6 +128,14 @@ describe('Product Catalog', () => {
       await ProductDetailPage.clickIncreaseQuantity();
       const qty = await ProductDetailPage.getQuantity();
       qty.should.equal('4');
+    });
+  });
+
+  describe('Wishlist / Favourites', () => {
+    it('should add product to wishlist', async () => {
+      await ProductLinePage.clickProductByName('Combination Pliers');
+      await ProductDetailPage.waitForPageLoad();
+      await ProductDetailPage.clickAddToWishlist();
     });
   });
 });

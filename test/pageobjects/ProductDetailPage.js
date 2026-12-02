@@ -11,6 +11,8 @@ class ProductDetailPage extends BasePage {
   get quantityInput() { return $('[data-test="quantity"]'); }
   get increaseQuantityBtn() { return $('[data-test="increase-quantity"]'); }
   get decreaseQuantityBtn() { return $('[data-test="decrease-quantity"]'); }
+  get addToWishlistBtn() { return $('[data-test="add-to-favorites"]'); }
+  get wishlistMessage() { return $('[data-test="wishlist-message"]'); }
 
   async waitForPageLoad() {
     await this.waitForElement(this.productName);
@@ -61,6 +63,18 @@ class ProductDetailPage extends BasePage {
 
   async getQuantity() {
     return await this.quantityInput.getProperty('value');
+  }
+
+  async clickAddToWishlist() {
+    await this.addToWishlistBtn.waitForDisplayed({ timeout: 5000 });
+    await this.addToWishlistBtn.click();
+    await this.addToWishlistBtn.waitForClickable({ timeout: 5000 });
+  }
+
+  async isAddedToWishlist() {
+    const btn = await this.addToWishlistBtn;
+    const classAttr = await btn.getAttribute('class');
+    return classAttr.includes('active') || classAttr.includes('filled') || classAttr.includes('added');
   }
 }
 

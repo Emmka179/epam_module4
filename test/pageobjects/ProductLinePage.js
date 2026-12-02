@@ -84,6 +84,14 @@ class ProductLinePage extends BasePage {
 
   async search(query) {
     await this.header.search(query);
+    await this.waitForSearchResults();
+  }
+
+  async waitForSearchResults() {
+    await browser.waitUntil(
+      async () => (await this.productCards).length > 0,
+      { timeout: 10000, timeoutMsg: 'Search results not loaded' }
+    );
   }
 }
 

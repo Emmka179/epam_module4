@@ -21,13 +21,7 @@ class LoginPage extends BasePage {
   async login(email, password) {
     await this.waitForElement(this.emailInput);
     await this.emailInput.setValue(email);
-  }
-
-  async enterPassword(password) {
     await this.passwordInput.setValue(password);
-  }
-
-  async clickLoginButton() {
     await this.loginButton.click();
   }
 
