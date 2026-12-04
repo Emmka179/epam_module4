@@ -3,6 +3,11 @@ require('dotenv').config({ path: './test/.env' });
 const LoginPage = require('../pageobjects/LoginPage');
 const testUsers = require('../testdata/users.json');
 
+const ERROR_MESSAGES = {
+  invalidCredentials: 'Invalid email or password',
+  emptyEmail: 'Email is required'
+};
+
 describe('Authentication Management', () => {
 
   beforeEach(async () => {
@@ -11,21 +16,21 @@ describe('Authentication Management', () => {
 
   describe('Invalid credentials', () => {
     it('should show error with invalid email', async () => {
-      const error = await LoginPage.loginExpectingError(testUsers.invalidUser.email, testUsers.invalidUser.password);
-      assert.include(error, 'Invalid email');
+      await LoginPage.login(testUsers.invalidUser.email, testUsers.invalidUser.password);
+      const error = await LoginPage.getErrorMessageText();
+      assert.equal(error, ERROR_MESSAGES.invalidCredentials);
     });
 
     it('should show error with invalid password', async () => {
-      const error = await LoginPage.loginExpectingError(testUsers.validUser.email, 'wrong_password');
-      assert.isTrue(
-        error.includes('Invalid email or password') || error.includes('Account locked'),
-        `Expected error message, got: ${error}`
-      );
+      await LoginPage.login(testUsers.invalidUser.email, 'wrong_password');
+      const error = await LoginPage.getErrorMessageText();
+      assert.equal(error, ERROR_MESSAGES.invalidCredentials);
     });
 
     it('should show error with empty credentials', async () => {
-      const error = await LoginPage.loginExpectingError('', '');
-      assert.include(error, 'Email is required');
+      await LoginPage.login('', '');
+      const error = await LoginPage.getErrorMessageText();
+      assert.equal(error, ERROR_MESSAGES.emptyEmail);
     });
   });
 

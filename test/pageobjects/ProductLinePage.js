@@ -5,11 +5,14 @@ class ProductLinePage extends BasePage {
     super('/');
   }
 
-  get productCards() { return $$('[data-test^="product-"]'); }
-  get productNames() { return $$('[data-test^="product-"] h5[data-test="product-name"]'); }
-  get productPrices() { return $$('[data-test^="product-"] span[data-test="product-price"]'); }
+  get productCards() { return $$('a.card'); }
+  get productNames() { return $$('a.card h5[data-test="product-name"]'); }
+  get productPrices() { return $$('a.card span[data-test="product-price"]'); }
 
   get sortSelect() { return $('select[data-test="sort"]'); }
+
+  get searchInput() { return $('[data-test="search-query"]'); }
+  get searchButton() { return $('[data-test="search-submit"]'); }
 
   getNameInCard(card) {
     return card.$('h5[data-test="product-name"]');
@@ -34,33 +37,43 @@ class ProductLinePage extends BasePage {
 
   async getProductNames() {
     const names = [];
-    for (const el of await this.productNames) {
-      names.push((await el.getText()).trim());
+    const cards = await this.productCards;
+    for (const card of cards) {
+      const nameEl = await card.$('h5[data-test="product-name"]');
+      const text = await nameEl.getText();
+      names.push(text.trim());
     }
     return names;
   }
 
   async getProductPrices() {
     const prices = [];
-    for (const el of await this.productPrices) {
-      prices.push(await el.getText());
+    const cards = await this.productCards;
+    for (const card of cards) {
+      const priceEl = await card.$('span[data-test="product-price"]');
+      const text = await priceEl.getText();
+      const clean = text.replace(/[^\d.,]/g, '').replace(',', '.').trim();
+      prices.push(parseFloat(clean));
     }
     return prices;
   }
 
   async clickProductByName(productName) {
-    const products = await this.productCards;
-    for (const product of products) {
-      const nameEl = this.getNameInCard(product);
-      if ((await nameEl.getText()).trim() === productName) {
-        await nameEl.click();
-        break;
+    const cards = await this.productCards;
+    for (const card of cards) {
+      const nameEl = await card.$('h5[data-test="product-name"]');
+      const name = await nameEl.getText();
+      if (name.trim() === productName) {
+        await card.waitForClickable({ timeout: 5000 });
+        await card.click();
+        await browser.waitUntil(
+          async () => (await browser.getUrl()).includes('/product/'),
+          { timeout: 10000, timeoutMsg: `Product "${productName}" not found` }
+        );
+        return;
       }
     }
-    await browser.waitUntil(
-      async () => (await browser.getUrl()).includes('/product/'),
-      { timeout: 10000, timeoutMsg: `Product "${productName}" not found` }
-    );
+    throw new Error(`Product "${productName}" not found in catalog`);
   }
 
   async clickFirstProduct() {
@@ -75,7 +88,7 @@ class ProductLinePage extends BasePage {
 
   async sortBy(value) {
     await this.sortSelect.selectByAttribute('value', value);
-    await browser.pause(1000);
+    await this.waitForPageLoad();
   }
 
   async getSortSelectValue() {
@@ -83,7 +96,9 @@ class ProductLinePage extends BasePage {
   }
 
   async search(query) {
-    await this.header.search(query);
+    await this.searchInput.waitForDisplayed({ timeout: 5000 });
+    await this.searchInput.setValue(query);
+    await this.searchButton.click();
     await this.waitForSearchResults();
   }
 

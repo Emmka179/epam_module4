@@ -25,11 +25,6 @@ class LoginPage extends BasePage {
     await this.loginButton.click();
   }
 
-  async loginExpectingError(email, password) {
-    await this.login(email, password);
-    return await this.getErrorMessageText();
-  }
-
   async goToRegister() {
     await this.registerLink.click();
     await browser.waitUntil(

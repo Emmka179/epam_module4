@@ -14,9 +14,12 @@ class ProductDetailPage extends BasePage {
   get addToWishlistBtn() { return $('[data-test="add-to-favorites"]'); }
   get wishlistMessage() { return $('[data-test="wishlist-message"]'); }
 
+  async openById(id) {
+    await browser.url(`/product/${id}`);
+  }
+
   async waitForPageLoad() {
     await this.waitForElement(this.productName);
-    await this.quantityInput.waitForDisplayed({ timeout: 10000 });
   }
 
   async getProductName() {
@@ -32,32 +35,27 @@ class ProductDetailPage extends BasePage {
   }
 
   async clickIncreaseQuantity() {
-    const current = await this.getQuantity();
-    await this.increaseQuantityBtn.waitForDisplayed({ timeout: 10000 });
-    await browser.execute(() => {
-      const btn = document.querySelector('[data-test="increase-quantity"]');
-      if (btn) {
-        btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      }
-    });
-    await browser.waitUntil(
-      async () => (await this.getQuantity()) !== current,
-      { timeout: 5000, timeoutMsg: 'Quantity did not increase' }
-    );
+    await this._changeQuantity(this.increaseQuantityBtn, 'increase');
   }
 
   async clickDecreaseQuantity() {
+    await this._changeQuantity(this.decreaseQuantityBtn, 'decrease');
+  }
+
+  async _changeQuantity(btn, action) {
     const current = await this.getQuantity();
-    await this.decreaseQuantityBtn.waitForDisplayed({ timeout: 10000 });
-    await browser.execute(() => {
-      const btn = document.querySelector('[data-test="decrease-quantity"]');
-      if (btn) {
-        btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      }
-    });
+    let expected;
+    if (action === 'increase') {
+      expected = String(Number(current) + 1);
+    } else {
+      expected = String(Number(current) - 1);
+    }
+    await btn.waitForClickable({ timeout: 10000 });
+    await btn.scrollIntoView();
+    await btn.click();
     await browser.waitUntil(
-      async () => (await this.getQuantity()) !== current,
-      { timeout: 5000, timeoutMsg: 'Quantity did not decrease' }
+      async () => (await this.getQuantity()) === expected,
+      { timeout: 5000, timeoutMsg: `Quantity did not ${action}` }
     );
   }
 

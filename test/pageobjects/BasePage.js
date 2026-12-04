@@ -12,24 +12,8 @@ class BasePage {
     await browser.url(this.endpoint);
   }
 
-  async waitForElement(element, timeout = 5000) {
-    await element.waitForDisplayed({ timeout });
-  }
-
-  async isElementDisplayed(element) {
-    try {
-      return await element.isDisplayed();
-    } catch (e) {
-      return false;
-    }
-  }
-
-  async isElementExisting(element) {
-    try {
-      return await element.isExisting();
-    } catch (e) {
-      return false;
-    }
+  async waitForElement(element) {
+    await element.waitForDisplayed();
   }
 }
 

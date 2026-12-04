@@ -1,0 +1,8 @@
+{
+  "knownProduct": "Combination Pliers",
+  "searchTerms": {
+    "pliers": "Pliers",
+    "hammer": "Hammer"
+  },
+  "nonExistentSearch": "NonExistentProductXYZ"
+}
