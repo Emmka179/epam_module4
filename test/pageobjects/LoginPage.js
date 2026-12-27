@@ -8,40 +8,18 @@ class LoginPage extends BasePage {
   get emailInput() { return $('[data-test="email"]'); }
   get passwordInput() { return $('[data-test="password"]'); }
   get loginButton() { return $('[data-test="login-submit"]'); }
-  get emailErrorMessage() { return $('[data-test="email-error"]'); }
-  get loginErrorMessage() { return $('[data-test="login-error"]'); }
-  get loginContainer() { return $('[data-test="login-form"]'); }
-  get registerLink() { return $('[data-test="register-link"]'); }
-
-  async open() {
-    await super.open();
-    await this.waitForElement(this.loginContainer);
-  }
 
   async login(email, password) {
     await this.waitForElement(this.emailInput);
     await this.emailInput.setValue(email);
     await this.passwordInput.setValue(password);
     await this.loginButton.click();
+    await this.header.waitForUserMenu();
   }
 
-  async goToRegister() {
-    await this.registerLink.click();
-    await browser.waitUntil(
-      async () => (await browser.getUrl()).includes('/auth/register'),
-      { timeout: 5000 }
-    );
-  }
-
-  async getErrorMessageText() {
-    await browser.waitUntil(
-      async () => await this.emailErrorMessage.isDisplayed() || await this.loginErrorMessage.isDisplayed(),
-      { timeout: 5000, timeoutMsg: 'No error message displayed' }
-    );
-    if (await this.emailErrorMessage.isDisplayed()) {
-      return await this.emailErrorMessage.getText();
-    }
-    return await this.loginErrorMessage.getText();
+  async loginAsValidUser() {
+    await this.open();
+    await this.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
   }
 }
 

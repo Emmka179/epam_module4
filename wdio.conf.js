@@ -1,8 +1,12 @@
-const isHeadless = process.env.HEADLESS !== 'false';
+const path = require('path');
+require('dotenv').config({ path: './test/.env' });
+
+const isHeadless = process.env.HEADLESS === 'true';
 
 exports.config = {
   runner: 'local',
   specs: ['./test/specs/**/*.{test,spec}.js'],
+  cacheDir: path.join(__dirname, '.wdio-cache'),
   maxInstances: 1,
   capabilities: [{
     browserName: 'chrome',
@@ -49,9 +53,8 @@ exports.config = {
   ],
   mochaOpts: {
     ui: 'bdd',
-    timeout: 60000
+    timeout: 120000
   },
-  services: ['chromedriver'],
   before: function () {
     global.assert = require('chai').assert;
     global.should = require('chai').should();

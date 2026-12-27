@@ -1,0 +1,13 @@
+{
+  "address": {
+    "countryCode": "US",
+    "postalCode": "10001",
+    "houseNumber": "123"
+  },
+  "card": {
+    "number": "1111-2222-3333-4444",
+    "expirationDate": "12/2030",
+    "cvv": "123",
+    "holder": "John Doe"
+  }
+}

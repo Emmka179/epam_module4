@@ -5,10 +5,14 @@
   "main": "index.js",
   "scripts": {
     "test": "wdio run wdio.conf.js",
-    "test:headed": "wdio run wdio.conf.js --headed",
-    "test:spec": "wdio run wdio.conf.js --spec",
-    "test:auth": "wdio run wdio.conf.js --spec test/specs/auth.test.js",
-    "test:catalog": "wdio run wdio.conf.js --spec test/specs/catalog.test.js"
+    "test:login": "wdio run wdio.conf.js --spec test/specs/loginPage.spec.js",
+    "test:catalog": "wdio run wdio.conf.js --spec test/specs/productLinePage.spec.js",
+    "test:details": "wdio run wdio.conf.js --spec test/specs/productDetailPage.spec.js",
+    "test:wishlist": "wdio run wdio.conf.js --spec test/specs/wishlistPage.spec.js",
+    "test:cart": "wdio run wdio.conf.js --spec test/specs/cartPage.spec.js",
+    "test:guest-cart": "wdio run wdio.conf.js --spec test/specs/guestCartPage.spec.js",
+    "test:checkout": "wdio run wdio.conf.js --spec test/specs/checkoutPage.spec.js",
+    "test:language": "wdio run wdio.conf.js --spec test/specs/homePage.spec.js"
   },
   "keywords": [
     "webdriverio",
@@ -26,7 +30,9 @@
     "@wdio/mocha-framework": "^8.38.0",
     "@wdio/spec-reporter": "^8.38.0",
     "chai": "^4.4.1",
-    "chromedriver": "^157.0.2",
-    "wdio-chromedriver-service": "^8.1.1"
+    "dotenv": "^16.6.1"
+  },
+  "overrides": {
+    "yauzl": "3.4.0"
   }
 }

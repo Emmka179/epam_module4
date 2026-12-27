@@ -5,108 +5,74 @@ class ProductLinePage extends BasePage {
     super('/');
   }
 
-  get productCards() { return $$('a.card'); }
-  get productNames() { return $$('a.card h5[data-test="product-name"]'); }
-  get productPrices() { return $$('a.card span[data-test="product-price"]'); }
-
-  get sortSelect() { return $('select[data-test="sort"]'); }
-
+  get productCards() { return $$('a.card[data-test^="product-"]'); }
+  get productNames() { return $$('h5[data-test="product-name"]'); }
+  get productPrices() { return $$('[data-test="product-price"]'); }
   get searchInput() { return $('[data-test="search-query"]'); }
   get searchButton() { return $('[data-test="search-submit"]'); }
+  get sortSelect() { return $('[data-test="sort"]'); }
+  get searchCompleted() { return $('[data-test="search_completed"]'); }
+  get filterCompleted() { return $('[data-test="filter_completed"]'); }
+  get sortingCompleted() { return $('[data-test="sorting_completed"]'); }
 
-  getNameInCard(card) {
-    return card.$('h5[data-test="product-name"]');
+  productTitle(productName) {
+    return $(`//h5[@data-test="product-name"][normalize-space()="${productName}"]`);
   }
 
-  async waitForPageLoad() {
-    await browser.waitUntil(
-      async () => (await this.productCards).length > 0,
-      { timeout: 20000, timeoutMsg: 'Products not loaded' }
-    );
+  categoryCheckbox(category) {
+    return $(`//label[normalize-space()="${category}"]/input`);
   }
 
   async open() {
     await super.open();
-    await this.waitForPageLoad();
+    await this.waitForElement($('h5[data-test="product-name"]'));
   }
 
-  async getProductCount() {
-    const products = await this.productCards;
-    return products.length;
+  async search(productName) {
+    await this.searchInput.setValue(productName);
+    await this.searchButton.click();
+    await this.searchCompleted.waitForExist();
+  }
+
+  async filterByCategory(category) {
+    await this.categoryCheckbox(category).waitForClickable();
+    await this.categoryCheckbox(category).click();
+    await this.filterCompleted.waitForExist();
+  }
+
+  async sortBy(value) {
+    await this.sortSelect.selectByAttribute('value', value);
+    await this.sortingCompleted.waitForExist();
+  }
+
+  async openProduct(productName) {
+    await this.productTitle(productName).waitForClickable();
+    await this.productTitle(productName).click();
   }
 
   async getProductNames() {
     const names = [];
-    const cards = await this.productCards;
-    for (const card of cards) {
-      const nameEl = await card.$('h5[data-test="product-name"]');
-      const text = await nameEl.getText();
-      names.push(text.trim());
+    for (const element of await this.productNames) {
+      names.push(await element.getText());
     }
     return names;
   }
 
   async getProductPrices() {
     const prices = [];
-    const cards = await this.productCards;
-    for (const card of cards) {
-      const priceEl = await card.$('span[data-test="product-price"]');
-      const text = await priceEl.getText();
-      const clean = text.replace(/[^\d.,]/g, '').replace(',', '.').trim();
-      prices.push(parseFloat(clean));
+    for (const element of await this.productPrices) {
+      const text = await element.getText();
+      prices.push(Number(text.replace('$', '')));
     }
     return prices;
   }
 
-  async clickProductByName(productName) {
-    const cards = await this.productCards;
-    for (const card of cards) {
-      const nameEl = await card.$('h5[data-test="product-name"]');
-      const name = await nameEl.getText();
-      if (name.trim() === productName) {
-        await card.waitForClickable({ timeout: 5000 });
-        await card.click();
-        await browser.waitUntil(
-          async () => (await browser.getUrl()).includes('/product/'),
-          { timeout: 10000, timeoutMsg: `Product "${productName}" not found` }
-        );
-        return;
-      }
+  async getProductLinks() {
+    const links = [];
+    for (const card of await this.productCards) {
+      links.push(await card.getAttribute('href'));
     }
-    throw new Error(`Product "${productName}" not found in catalog`);
-  }
-
-  async clickFirstProduct() {
-    const nameEl = await this.productNames[0];
-    await nameEl.waitForClickable({ timeout: 5000 });
-    await nameEl.click();
-    await browser.waitUntil(
-      async () => (await browser.getUrl()).includes('/product/'),
-      { timeout: 10000 }
-    );
-  }
-
-  async sortBy(value) {
-    await this.sortSelect.selectByAttribute('value', value);
-    await this.waitForPageLoad();
-  }
-
-  async getSortSelectValue() {
-    return await this.sortSelect.getProperty('value');
-  }
-
-  async search(query) {
-    await this.searchInput.waitForDisplayed({ timeout: 5000 });
-    await this.searchInput.setValue(query);
-    await this.searchButton.click();
-    await this.waitForSearchResults();
-  }
-
-  async waitForSearchResults() {
-    await browser.waitUntil(
-      async () => (await this.productCards).length > 0,
-      { timeout: 10000, timeoutMsg: 'Search results not loaded' }
-    );
+    return links;
   }
 }
 

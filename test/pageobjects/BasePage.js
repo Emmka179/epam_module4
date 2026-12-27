@@ -9,7 +9,11 @@ class BasePage {
   }
 
   async open() {
-    await browser.url(this.endpoint);
+    await this.openUrl(this.endpoint);
+  }
+
+  async openUrl(url) {
+    await browser.url(url);
   }
 
   async waitForElement(element) {

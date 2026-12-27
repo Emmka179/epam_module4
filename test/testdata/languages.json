@@ -1,0 +1,5 @@
+[
+  { "name": "Spanish", "code": "es", "homeText": "Inicio" },
+  { "name": "German", "code": "de", "homeText": "Start" },
+  { "name": "English", "code": "en", "homeText": "Home" }
+]

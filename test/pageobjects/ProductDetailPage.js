@@ -1,78 +1,55 @@
 const BasePage = require('./BasePage');
 
 class ProductDetailPage extends BasePage {
-  constructor() {
-    super();
-  }
-
-  get productName() { return $('[data-test="product-name"]'); }
+  get productName() { return $('h1[data-test="product-name"]'); }
   get productPrice() { return $('[data-test="unit-price"]'); }
-  get productDescription() { return $('[data-test="product-description"]'); }
+  get productCategory() { return $('[aria-label="category"]'); }
+  get specifications() { return $('[data-test="product-specs"]'); }
   get quantityInput() { return $('[data-test="quantity"]'); }
-  get increaseQuantityBtn() { return $('[data-test="increase-quantity"]'); }
-  get decreaseQuantityBtn() { return $('[data-test="decrease-quantity"]'); }
-  get addToWishlistBtn() { return $('[data-test="add-to-favorites"]'); }
-  get wishlistMessage() { return $('[data-test="wishlist-message"]'); }
-
-  async openById(id) {
-    await browser.url(`/product/${id}`);
-  }
-
-  async waitForPageLoad() {
-    await this.waitForElement(this.productName);
-  }
+  get addToCartButton() { return $('[data-test="add-to-cart"]'); }
+  get addToWishlistButton() { return $('[data-test="add-to-favorites"]'); }
+  get message() { return $('.toast-message'); }
 
   async getProductName() {
+    await this.waitForElement(this.productName);
     return await this.productName.getText();
   }
 
   async getProductPrice() {
-    return await this.productPrice.getText();
+    return Number(await this.productPrice.getText());
   }
 
-  async getProductDescription() {
-    return await this.productDescription.getText();
+  async getSpecifications() {
+    await this.waitForElement(this.specifications);
+    return await this.specifications.getText();
   }
 
-  async clickIncreaseQuantity() {
-    await this._changeQuantity(this.increaseQuantityBtn, 'increase');
-  }
-
-  async clickDecreaseQuantity() {
-    await this._changeQuantity(this.decreaseQuantityBtn, 'decrease');
-  }
-
-  async _changeQuantity(btn, action) {
-    const current = await this.getQuantity();
-    let expected;
-    if (action === 'increase') {
-      expected = String(Number(current) + 1);
-    } else {
-      expected = String(Number(current) - 1);
+  async getProductCategories(links) {
+    const categories = [];
+    for (const link of links) {
+      await this.openUrl(link);
+      await this.waitForElement(this.productCategory);
+      categories.push(await this.productCategory.getText());
     }
-    await btn.waitForClickable({ timeout: 10000 });
-    await btn.scrollIntoView();
-    await btn.click();
-    await browser.waitUntil(
-      async () => (await this.getQuantity()) === expected,
-      { timeout: 5000, timeoutMsg: `Quantity did not ${action}` }
-    );
+    return categories;
   }
 
-  async getQuantity() {
-    return await this.quantityInput.getProperty('value');
+  async addToWishlist() {
+    await this.addToWishlistButton.waitForClickable();
+    await this.addToWishlistButton.click();
   }
 
-  async clickAddToWishlist() {
-    await this.addToWishlistBtn.waitForDisplayed({ timeout: 5000 });
-    await this.addToWishlistBtn.click();
-    await this.addToWishlistBtn.waitForClickable({ timeout: 5000 });
+  async addToCart(quantity) {
+    await this.quantityInput.waitForClickable({ timeoutMsg: 'Product is out of stock' });
+    await this.quantityInput.click();
+    await browser.keys(['Control', 'a']);
+    await this.quantityInput.addValue(quantity);
+    await this.addToCartButton.click();
   }
 
-  async isAddedToWishlist() {
-    const btn = await this.addToWishlistBtn;
-    const classAttr = await btn.getAttribute('class');
-    return classAttr.includes('active') || classAttr.includes('filled') || classAttr.includes('added');
+  async getMessage() {
+    await this.waitForElement(this.message);
+    return await this.message.getText();
   }
 }
 
