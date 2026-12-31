@@ -1,0 +1,178 @@
+Feature: Authentication Management
+
+  Background:
+    Given the user is on the main application page
+    And the user is an unauthenticated guest
+
+  Scenario: Successful user authentication
+    When the user navigates to the sign-in page
+    And the user authenticates with valid credentials
+    Then the user account profile should be visible in the navigation bar
+
+---
+
+Feature: Product Catalog
+
+  Background:
+    Given the user is logged in
+    And the user is on the product list page
+
+  Rule: Searching products
+
+  Scenario Outline: Searching for an exact product by name
+    Given the product catalog is displayed
+    When the user searches for the exact product "<product_name>"
+    Then the system should return matching product results
+    And the target product card for "<product_name>" should be visible in the catalog view
+
+    Examples:
+      | product_name       |
+      | Thor Hammer        |
+      | Combination Pliers |
+
+  Rule: Filtering and sorting catalog
+
+  Scenario Outline: Filtering catalog items by product category
+    Given the product catalog is displayed
+    When the user applies the "<category>" category filter
+    Then the catalog should display only items belonging to the "<category>" category
+
+    Examples:
+      | category    |
+      | Hand Tools  |
+      | Power Tools |
+
+  Scenario Outline: Sorting catalog items by price
+    Given the product catalog is displayed
+    When the user requests sorting by "<sort_order>" price order
+    Then the catalog items should be ordered correctly according to the price rule
+
+    Examples:
+      | sort_order |
+      | descending |
+      | ascending  |
+
+---
+
+Feature: Product Details
+
+  Background:
+    Given the user is logged in
+    And the user is on the product list page
+
+  Scenario Outline: Accessing comprehensive product details from catalog
+    Given the user has searched for "<product_name>"
+    And the user clicks on the product title
+    Then the user is on the product details page for "<product_name>"
+    And the full product specifications and pricing must be visible
+
+    Examples:
+      | product_name       |
+      | Thor Hammer        |
+      | Combination Pliers |
+
+---
+
+Feature: Wishlist / Favourites
+
+  Background:
+    Given the user is logged in
+    And the user is on the product details page for "Thor Hammer"
+
+  Scenario Outline: Managing favorite products in the wishlist
+    When the user adds the product to their favorites list
+    Then the item "<product_name>" should be stored in the user's personal wishlist
+    And a confirmation message "Product added to wishlist" should be displayed
+
+    Examples:
+      | product_name       |
+      | Thor Hammer        |
+      | Combination Pliers |
+
+---
+
+Feature: Cart Operations for Authenticated Users
+
+  Background:
+    Given the user is logged in
+    And the user is on the product details page for "<product_name>"
+
+  Rule: Adding items to cart
+
+  Scenario Outline: Adding items to cart as an authenticated user
+    When the user adds "<quantity>" "<product_name>" to their cart
+    Then the cart counter should display "<expected_count>"
+    And a success confirmation notification should be displayed
+
+    Examples:
+      | product_name       | quantity | expected_count |
+      | Thor Hammer        | 1        | 1              |
+      | Thor Hammer        | 10       | 10             |
+      | Combination Pliers | 1        | 1              |
+      | Combination Pliers | 5        | 5              |
+
+---
+
+Feature: Checkout Process for Authenticated Users
+
+  Background:
+    Given the user is logged in
+    And the user has added "Thor Hammer" to their cart
+    And the user has added "Combination Pliers" to their cart
+    And the user is on the checkout page
+
+  Scenario: Successfully completing the checkout process
+    When the user provides valid shipping details
+      | field          | value              |
+      | full_name      | John Doe           |
+      | address_line_1 | 123 Main Street    |
+      | city           | New York           |
+      | state          | NY                 |
+      | postal_code    | 10001              |
+      | country        | USA                |
+      | phone          | +1-555-0123        |
+      | email          | john.doe@example.com |
+    And the user selects "Credit Card" as payment method
+    And the user confirms the order
+    Then the order summary page should be displayed
+    And a unique order confirmation identifier should be issued
+
+---
+
+Feature: Cart Operations for Guest Users
+
+  Background:
+    Given the user is a guest (not logged in)
+    And the user is on the product details page for "<product_name>"
+
+  Rule: Adding items to cart as guest
+
+  Scenario Outline: Adding items to cart as an unauthenticated guest user
+    When the user adds "<quantity>" "<product_name>" to their cart
+    Then the cart counter should display "<expected_count>"
+    And a success confirmation notification should be displayed
+
+    Examples:
+      | product_name       | quantity | expected_count |
+      | Thor Hammer        | 1        | 1              |
+      | Thor Hammer        | 10       | 10             |
+      | Combination Pliers | 1        | 1              |
+      | Combination Pliers | 5        | 5              |
+
+---
+
+Feature: Guest Preferences
+
+  Background:
+    Given the user is a guest (not logged in)
+    And the user is on the home page
+
+  Scenario Outline: Changing the application language preference as a guest
+    When the user selects "<target_language>" from the language selection menu
+    Then the application UI text should update to "<target_language>"
+
+    Examples:
+      | target_language |
+      | English         |
+      | Spanish         |
+      | German          |

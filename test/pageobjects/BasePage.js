@@ -9,47 +9,15 @@ class BasePage {
   }
 
   async open() {
-    await browser.url(this.endpoint);
+    await this.openUrl(this.endpoint);
   }
 
-  async getPageTitle() {
-    return await browser.getTitle();
+  async openUrl(url) {
+    await browser.url(url);
   }
 
-  async waitForPageToLoad() {
-    await browser.waitUntil(
-      async () => await browser.execute(
-        () => document.readyState === 'complete'
-      ),
-      {
-        timeout: 10000,
-        timeoutMsg: 'Page did not load completely'
-      }
-    );
-  }
-
-  async waitForElement(element, timeout = 5000) {
-    await element.waitForDisplayed({ timeout });
-  }
-
-  async getCurrentUrl() {
-    return await browser.getUrl();
-  }
-
-  async isElementDisplayed(element) {
-    try {
-      return await element.isDisplayed();
-    } catch (e) {
-      return false;
-    }
-  }
-
-  async isElementExisting(element) {
-    try {
-      return await element.isExisting();
-    } catch (e) {
-      return false;
-    }
+  async waitForElement(element) {
+    await element.waitForDisplayed();
   }
 }
 

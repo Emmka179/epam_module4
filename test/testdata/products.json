@@ -1,0 +1,19 @@
+{
+  "searchProducts": ["Thor Hammer", "Combination Pliers", "Sledgehammer", "Cross-head screws"],
+  "products": ["Thor Hammer", "Combination Pliers"],
+  "cartItems": [
+    { "name": "Thor Hammer", "quantity": 1 },
+    { "name": "Combination Pliers", "quantity": 1 },
+    { "name": "Combination Pliers", "quantity": 5 }
+  ],
+  "categories": [
+    {
+      "name": "Hand Tools",
+      "subcategories": ["Hammer", "Hand Saw", "Wrench", "Screwdriver", "Pliers", "Chisels", "Measures"]
+    },
+    {
+      "name": "Power Tools",
+      "subcategories": ["Grinder", "Sander", "Saw", "Drill"]
+    }
+  ]
+}

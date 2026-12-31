@@ -1,64 +1,41 @@
-# Module 4: WDIO + Mocha + Chai Framework
+# Module 4: WDIO + Mocha + Chai
 
-Автоматизация 2 сценариев Module 4: **Authentication Management** и **Product Catalog** на [PracticeSoftwareTesting](https://practicesoftwaretesting.com/).
+Автотесты для сайта [Practice Software Testing](https://practicesoftwaretesting.com/) по сценариям из feature-файла.
 
-## Стек
-- **WDIO v8** + **Mocha** (BDD) + **Chai** (assert/should/expect)
-- **ChromeDriver** через `wdio-chromedriver-service`
-- **Allure** репортер
+## Установка
 
-## Структура
-```
-module4/
-├── package.json
-├── wdio.conf.js
-├── test/
-│   ├── specs/
-│   │   ├── auth.test.js       # 9 тестов (Сценарий 1)
-│   │   └── catalog.test.js    # 24 теста (Сценарий 2)
-│   ├── pageobjects/
-│   │   ├── LoginPage.js
-│   │   ├── ProductsPage.js
-│   │   └── ProductDetailPage.js
-│   └── utils/chai-setup.js
-```
-
-## Установка и запуск
 ```bash
-cd module4
 npm install
-npm test              # все тесты
-npm run test:auth     # только auth (9 тестов)
-npm run test:catalog  # только catalog (24 теста)
-npm run test:headed   # с открытым браузером
 ```
 
-## Покрытие требований
-| Требование | Статус |
-|------------|--------|
-| WDIO + Mocha setup | ✅ |
-| Chai: assert, should, expect | ✅ (все 3 интерфейса) |
-| WDIO команды (18+) | ✅ |
-| Page Object Pattern | ✅ |
-| 2 сценария Module 2 | ✅ |
+Скопировать `test/.env.example` в `test/.env` и заполнить логин и пароль тестового пользователя.
 
-## WDIO команды в тестах
-`$`, `$$`, `click`, `setValue`, `addValue`, `isDisplayed`, `isExisting`, `waitForDisplayed`, `waitForExist`, `execute`, `executeAsync`, `waitUntil`, `setCookies`/`getCookies`/`deleteCookies`, `localStorage`/`sessionStorage`, `Actions` (hover), `getAttribute`/`getProperty`
+## Запуск
 
-## Chai интерфейсы
-- **assert** — TDD: `assert.equal()`, `assert.isTrue()`
-- **should** — BDD chainable: `value.should.equal()`, `(await el.isDisplayed()).should.be.true`
-- **expect** — BDD chainable: `expect(value).to.equal()`, рекомендуемый
-
-## Allure отчет
 ```bash
-npx allure generate allure-results -o allure-report --clean
-npx allure open allure-report
+npm test
 ```
 
-## Git / MR
+Браузер открывается в обычном режиме. Для запуска без окна нужна переменная окружения `HEADLESS=true`.
+
+## Тесты
+
+8 тестов, по одному файлу на каждую фичу из `scenarios_final.txt`. Параметры лежат в `test/testdata`.
+
+| № | Фича | Файл | Команда |
+|---|---|---|---|
+| 1 | Authentication Management | `loginPage.spec.js` | `npm run test:login` |
+| 2 | Product Catalog | `productLinePage.spec.js` | `npm run test:catalog` |
+| 3 | Product Details | `productDetailPage.spec.js` | `npm run test:details` |
+| 4 | Wishlist / Favourites | `wishlistPage.spec.js` | `npm run test:wishlist` |
+| 5 | Cart Operations for Authenticated Users | `cartPage.spec.js` | `npm run test:cart` |
+| 6 | Checkout Process for Authenticated Users | `checkoutPage.spec.js` | `npm run test:checkout` |
+| 7 | Cart Operations for Guest Users | `guestCartPage.spec.js` | `npm run test:guest-cart` |
+| 8 | Guest Preferences | `homePage.spec.js` | `npm run test:language` |
+
+## Allure-отчёт
+
 ```bash
-git init && git add . && git commit -m "feat: WDIO+Mocha+Chai framework"
-git remote add origin <url> && git push -u origin main
-# Merge Request
+npx allure-commandline generate allure-results -o allure-report --clean
+npx allure-commandline open allure-report
 ```

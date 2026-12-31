@@ -1,82 +1,55 @@
 const BasePage = require('./BasePage');
 
 class ProductDetailPage extends BasePage {
-  constructor() {
-    super('/');
-  }
-
-  get productName() { return $('[data-test="product-name"]'); }
+  get productName() { return $('h1[data-test="product-name"]'); }
   get productPrice() { return $('[data-test="unit-price"]'); }
-  get productDescription() { return $('[data-test="product-description"]'); }
-  get co2Rating() { return $('[data-test="co2-rating-badge"]'); }
-  get specificationsTable() { return $('[data-test="product-specs"]'); }
+  get productCategory() { return $('[aria-label="category"]'); }
+  get specifications() { return $('[data-test="product-specs"]'); }
   get quantityInput() { return $('[data-test="quantity"]'); }
-  get increaseQuantityBtn() { return $('[data-test="increase-quantity"]'); }
-  get decreaseQuantityBtn() { return $('[data-test="decrease-quantity"]'); }
-  get addToCartBtn() { return $('[data-test="add-to-cart"]'); }
-  get addToFavouritesBtn() { return $('[data-test="add-to-favorites"]'); }
-  get compareBtn() { return $('[data-test="add-to-compare"]'); }
-  get backToProductsLink() { return $('a[href="/"]'); }
-
-  async waitForPageLoad() {
-    await this.waitForElement(this.productName);
-  }
+  get addToCartButton() { return $('[data-test="add-to-cart"]'); }
+  get addToWishlistButton() { return $('[data-test="add-to-favorites"]'); }
+  get message() { return $('.toast-message'); }
 
   async getProductName() {
+    await this.waitForElement(this.productName);
     return await this.productName.getText();
   }
 
   async getProductPrice() {
-    return await this.productPrice.getText();
+    return Number(await this.productPrice.getText());
   }
 
-  async getProductDescription() {
-    return await this.productDescription.getText();
+  async getSpecifications() {
+    await this.waitForElement(this.specifications);
+    return await this.specifications.getText();
   }
 
-  async clickIncreaseQuantity() {
-    await this.increaseQuantityBtn.click();
-    await browser.pause(200);
+  async getProductCategories(links) {
+    const categories = [];
+    for (const link of links) {
+      await this.openUrl(link);
+      await this.waitForElement(this.productCategory);
+      categories.push(await this.productCategory.getText());
+    }
+    return categories;
   }
 
-  async clickDecreaseQuantity() {
-    await this.decreaseQuantityBtn.click();
-    await browser.pause(200);
+  async addToWishlist() {
+    await this.addToWishlistButton.waitForClickable();
+    await this.addToWishlistButton.click();
   }
 
-  async getQuantity() {
-    return await this.quantityInput.getProperty('value');
+  async addToCart(quantity) {
+    await this.quantityInput.waitForClickable({ timeoutMsg: 'Product is out of stock' });
+    await this.quantityInput.click();
+    await browser.keys(['Control', 'a']);
+    await this.quantityInput.addValue(quantity);
+    await this.addToCartButton.click();
   }
 
-  async clickAddToCart() {
-    await this.addToCartBtn.waitForDisplayed({ timeout: 5000 });
-    await this.addToCartBtn.waitForClickable({ timeout: 5000 });
-    await this.addToCartBtn.click();
-    await browser.pause(1000);
-  }
-
-  async clickBackToProducts() {
-    await this.backToProductsLink.click();
-    await browser.waitUntil(
-      async () => !(await browser.getUrl()).includes('/product/'),
-      { timeout: 5000 }
-    );
-  }
-
-  async isAddToCartBtnDisplayed() {
-    return await this.isElementDisplayed(this.addToCartBtn);
-  }
-
-  async isAddToCartBtnEnabled() {
-    return await this.addToCartBtn.isEnabled();
-  }
-
-  async getAddToCartBtnAttribute(attr) {
-    return await this.addToCartBtn.getAttribute(attr);
-  }
-
-  async getAddToCartBtnProperty(prop) {
-    return await this.addToCartBtn.getProperty(prop);
+  async getMessage() {
+    await this.waitForElement(this.message);
+    return await this.message.getText();
   }
 }
 
